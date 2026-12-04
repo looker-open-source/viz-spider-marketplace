@@ -699,44 +699,70 @@ function RadarChart(
     .scale(ordinal)
     .orient(leg_orient)
     .on("cellclick", function (event, d) {
-      let val =
-        typeof d === "string"
-          ? d
-          : d && typeof d === "object" && d.data
-          ? d.data
-          : String(d || "");
+      const cellEl = this;
+      const legendCell = select(cellEl);
+      let val = "";
+      const isD3v7Event =
+        event &&
+        typeof event === "object" &&
+        (typeof event.preventDefault === "function" ||
+          event.type !== undefined);
+      if (isD3v7Event) {
+        if (typeof d === "string" || typeof d === "number") {
+          val = d;
+        } else if (d && typeof d === "object" && d.data !== undefined) {
+          val = d.data;
+        }
+      } else {
+        if (typeof event === "string" || typeof event === "number") {
+          val = event;
+        } else if (
+          event &&
+          typeof event === "object" &&
+          event.data !== undefined
+        ) {
+          val = event.data;
+        }
+      }
+      if (val === "" && cellEl) {
+        if (cellEl.__data__ !== undefined && cellEl.__data__ !== null) {
+          val = cellEl.__data__;
+        } else if (typeof cellEl.textContent === "string") {
+          val = cellEl.textContent.trim();
+        }
+      }
+
       let points = String(val).replace(/[^A-Z0-9]+/gi, "");
+      if (!points) {
+        return;
+      }
+
       toggleDataPoints(points);
 
-      const legendCell = select(this);
       legendCell.classed("hidden", !legendCell.classed("hidden"));
 
-      let series_sel = select("#v" + points).classed("hidden");
+      const seriesWrapper = select(`g.radarWrapper#v${points}`);
+      const wrapperNode = seriesWrapper.node();
+      const series_sel = wrapperNode
+        ? seriesWrapper.classed("hidden")
+        : legendCell.classed("hidden");
 
       if (series_sel) {
-        select(`#v${points}`)
-          .style("opacity", "0")
-          .style("pointer-events", "none");
-        selectAll(`[child_id=v${points}]`).style("pointer-events", "none");
-        selectAll(`[series_id=v${points}]`).style("pointer-events", "none");
+        seriesWrapper.style("opacity", "0").style("pointer-events", "none");
+        selectAll(`[child_id="v${points}"]`).style("pointer-events", "none");
+        selectAll(`[series_id="v${points}"]`).style("pointer-events", "none");
       } else {
-        select(`#v${points}`)
-          .style("opacity", "1")
-          .style("pointer-events", null);
-        selectAll(`[child_id=v${points}]`).style("pointer-events", "all");
-        selectAll(`[series_id=v${points}]`).style("pointer-events", "all");
+        seriesWrapper.style("opacity", "1").style("pointer-events", null);
+        selectAll(`[child_id="v${points}"]`).style("pointer-events", "all");
+        selectAll(`[series_id="v${points}"]`).style("pointer-events", "all");
       }
 
       let legend_tru = legendCell.classed("hidden");
-
-      if (legend_tru) {
-        select(this).style("opacity", ".2");
-      } else {
-        select(this).style("opacity", "1");
-      }
+      legendCell.style("opacity", legend_tru ? ".2" : "1");
     });
 
   _svg.select(".legendOrdinal").call(legendOrdinal);
+  _svg.selectAll(".legendCells .cell").style("cursor", "pointer");
 
   let legendNode = select(".legendCells").node();
   let legendWidth = 0;
@@ -826,6 +852,38 @@ function RadarChart(
   }
   doneRendering();
 } //RadarChart
+function parseBooleanOption(value, defaultValue) {
+  if (value === undefined || value === null || value === "") {
+    return defaultValue;
+  }
+  if (typeof value === "string") {
+    return value.toLowerCase() === "true";
+  }
+  return Boolean(value);
+}
+
+function resetVisContainer(element, emptyText) {
+  const fontFamily =
+    '"Open Sans", "Noto Sans JP", "Noto Sans", "Noto Sans CJK KR", Helvetica, Arial, sans-serif';
+  if (element.id === "vis") {
+    element.style.width = "100%";
+    element.style.height = "100%";
+    element.style.fontFamily = fontFamily;
+    element.innerHTML = "";
+    if (emptyText) {
+      element.textContent = emptyText;
+    }
+  } else if (emptyText) {
+    element.innerHTML = `<div id='vis' style='font-family: "Open Sans", sans-serif;'></div>`;
+    const child = element.querySelector("#vis");
+    if (child) {
+      child.textContent = emptyText;
+    }
+  } else {
+    element.innerHTML = `<div id='vis' style='width: 100%; height: 100%; font-family: ${fontFamily};'></div>`;
+  }
+}
+
 const baseOptions = {
   label_factor: {
     type: "number",
@@ -855,34 +913,26 @@ const baseOptions = {
     section: "Plot",
   },
   rounded_strokes: {
-    type: "string",
+    type: "boolean",
     label: "Rounded Strokes?",
-    display: "select",
-    values: [{ true: true }, { false: false }],
     default: true,
     section: "Plot",
   },
   independent: {
-    type: "string",
+    type: "boolean",
     label: "Normalize Axes?",
-    display: "select",
-    values: [{ true: true }, { false: false }],
     default: false,
     section: "Plot",
   },
   labelScale: {
-    type: "string",
+    type: "boolean",
     label: "Label Scale?",
-    display: "select",
-    values: [{ true: true }, { false: false }],
     default: true,
     section: "Plot",
   },
   negatives: {
-    type: "string",
+    type: "boolean",
     label: "Allow Negatives?",
-    display: "select",
-    values: [{ true: true }, { false: false }],
     default: false,
     section: "Plot",
   },
@@ -998,7 +1048,7 @@ const visObject = {
    * data is passed to it.
    **/
   create: function (element, config) {
-    element.innerHTML = `<div id='vis' style='width: 100%; height: 100%; font-family: "Open Sans", "Noto Sans JP", "Noto Sans", "Noto Sans CJK KR", Helvetica, Arial, sans-serif;'></div>`;
+    resetVisContainer(element);
   },
 
   /**
@@ -1021,12 +1071,12 @@ const visObject = {
         message: "",
       });
 
-      element.innerHTML = `<div id='vis' style='font-family: "Open Sans", sans-serif;'>No Results</div>`;
+      resetVisContainer(element, "No Results");
       doneRendering();
       return;
     }
 
-    element.innerHTML = `<div id='vis' style='width: 100%; height: 100%; font-family: "Open Sans", "Noto Sans JP", "Noto Sans", "Noto Sans CJK KR", Helvetica, Arial, sans-serif;'></div>`;
+    resetVisContainer(element);
 
     // set the dimensions and margins of the graph
     const addLight = function (color, amount) {
@@ -1067,12 +1117,29 @@ const visObject = {
       moreData = [];
     let series = [];
 
+    const allowNegatives = parseBooleanOption(
+      config.negatives,
+      baseOptions.negatives.default
+    );
+    const roundStrokes = parseBooleanOption(
+      config.rounded_strokes,
+      baseOptions.rounded_strokes.default
+    );
+    const independentAxes = parseBooleanOption(
+      config.independent,
+      baseOptions.independent.default
+    );
+    const showLabelScale = parseBooleanOption(
+      config.labelScale,
+      baseOptions.labelScale.default
+    );
+
     try {
       if (queryResponse["pivots"]) {
         // grab the series labels
         if (
           !(queryResponse["fields"]["measure_like"].length % 2) &&
-          config.negatives
+          allowNegatives
         ) {
           this.addError({
             title: "Can't display negatives with symmetric axes.",
@@ -1106,10 +1173,15 @@ const visObject = {
         queryResponse["fields"]["measure_like"].forEach(function (d) {
           axes.push({
             name: d["name"],
-            label: d["label_short"].trim(),
+            label: d["label_short"]
+              ? String(d["label_short"]).trim()
+              : d["label"]
+              ? String(d["label"]).trim()
+              : "",
           });
         });
 
+        moreData = [];
         series.forEach(function (s, index) {
           let values = [];
           axes.forEach(function (a) {
@@ -1124,12 +1196,11 @@ const visObject = {
             });
           });
           let set = [];
-          moreData = [];
           values.forEach(function (v) {
             set.push(v);
           });
           moreData.push({
-            label: s,
+            label: String(s),
             data: set,
             color:
               index < 9
@@ -1141,9 +1212,8 @@ const visObject = {
       } else {
         if (
           !(queryResponse["fields"]["measure_like"].length % 2) &&
-          config.negatives
+          allowNegatives
         ) {
-          console.log("troof");
           this.addError({
             title: "Can't display negatives with symmetric axes.",
             message: "Negatives can only be plotted on odd number of axes.",
@@ -1187,8 +1257,10 @@ const visObject = {
           axes.push({
             name: d["name"],
             label: d["label_short"]
-              ? d["label_short"].trim()
-              : d["label"].trim(),
+              ? String(d["label_short"]).trim()
+              : d["label"]
+              ? String(d["label"]).trim()
+              : "",
           });
         });
         moreData = [];
@@ -1251,7 +1323,7 @@ const visObject = {
           margin: margin,
           maxValue: 0.5,
           levels: config.levels,
-          roundStrokes: config.rounded_strokes,
+          roundStrokes: roundStrokes,
           color: color,
           axisFont: config.axis_label_font,
           scaleFont: config.axis_scale_font,
@@ -1266,13 +1338,13 @@ const visObject = {
           strokeWidth: config.stroke_width / 5,
           legendSide: config.legend_side,
           glow: config.glow / 20,
-          negatives: config.negatives,
+          negatives: allowNegatives,
           negativeR: config.negative_r || 0.81,
-          independent: config.independent,
+          independent: independentAxes,
           legendPad: config.legend_padding,
           legendFont: config.legend_font,
           domainMax: config.domain_max,
-          labelScale: config.labelScale,
+          labelScale: showLabelScale,
         };
         RadarChart(
           "#vis",
