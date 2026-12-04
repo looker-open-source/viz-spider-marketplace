@@ -506,4 +506,94 @@ describe("Spider chart", () => {
     );
     expect(doneRendering).toHaveBeenCalled();
   });
+
+  it("uses datum (not numeric index) on legend cellclick for D3 v4/v5 (d, i) callbacks", () => {
+    const d3 = require("d3");
+    const { __legendState } = require("d3-svg-legend");
+    d3.__d3State.selectedMap = {};
+    d3.__d3State.selectAllCalls = [];
+
+    const doneRendering = jest.fn();
+    const mockData = [
+      {
+        m1: { value: 10 },
+        m2: { value: 20 },
+        m3: { value: 30 },
+        dim: { value: "MQT" },
+      },
+    ];
+    const mockQueryResponse = {
+      fields: {
+        dimensions: [{ name: "dim" }],
+        dimension_like: [{ name: "dim" }],
+        measure_like: [
+          { name: "m1", label: "Measure 1" },
+          { name: "m2", label: "Measure 2" },
+          { name: "m3", label: "Measure 3" },
+        ],
+      },
+    };
+    const container = document.createElement("div");
+    container.id = "vis";
+
+    visObject.updateAsync.call(
+      { addError: jest.fn(), clearErrors: jest.fn(), trigger: jest.fn() },
+      mockData,
+      container,
+      { levels: 3 },
+      mockQueryResponse,
+      {},
+      doneRendering
+    );
+
+    const cellNode = { __data__: "MQT", textContent: "MQT" };
+    // Simulate D3 v4/v5 (d, i): arg0 is string datum, arg1 is numeric index 0
+    __legendState.cellClickHandler.call(cellNode, "MQT", 0);
+
+    expect(
+      d3.__d3State.selectedMap["g.radarWrapper#vMQT"]._styles.opacity
+    ).toBe("0");
+    expect(d3.__d3State.selectedMap["g.radarWrapper#v0"]).toBeUndefined();
+  });
+
+  it("handles measure_like entries missing both label_short and label without throwing", () => {
+    const doneRendering = jest.fn();
+    const addError = jest.fn();
+    const trigger = jest.fn();
+
+    const mockData = [
+      {
+        m1: { North: { value: 10 } },
+        m2: { North: { value: 20 } },
+        m3: { North: { value: 30 } },
+      },
+    ];
+    const mockQueryResponse = {
+      pivots: [{ key: "North" }],
+      fields: {
+        dimensions: [],
+        dimension_like: [],
+        measure_like: [
+          { name: "m1" },
+          { name: "m2", label: null },
+          { name: "m3", label_short: "  M3  " },
+        ],
+      },
+    };
+    const container = document.createElement("div");
+    container.id = "vis";
+
+    visObject.updateAsync.call(
+      { addError, clearErrors: jest.fn(), trigger },
+      mockData,
+      container,
+      { levels: 3 },
+      mockQueryResponse,
+      {},
+      doneRendering
+    );
+
+    expect(addError).not.toHaveBeenCalled();
+    expect(doneRendering).toHaveBeenCalled();
+  });
 });

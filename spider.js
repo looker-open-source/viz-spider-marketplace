@@ -218,12 +218,12 @@
         $(t).getComputedStyle(t, null).getPropertyValue(e)
       );
     }
-    function q(t) {
+    function j(t) {
       return function () {
         delete this[t];
       };
     }
-    function j(t, e) {
+    function q(t, e) {
       return function () {
         this[t] = e;
       };
@@ -672,7 +672,7 @@
       },
       property: function (t, e) {
         return arguments.length > 1
-          ? this.each((null == e ? q : "function" == typeof e ? z : j)(t, e))
+          ? this.each((null == e ? j : "function" == typeof e ? z : q)(t, e))
           : this.node()[t];
       },
       classed: function (t, e) {
@@ -869,11 +869,11 @@
     function Tt() {
       this._call = this._time = this._next = null;
     }
-    function qt(t, e, n) {
+    function jt(t, e, n) {
       var r = new Tt();
       return r.restart(t, e, n), r;
     }
-    function jt() {
+    function qt() {
       (St = (Nt = $t.now()) + Et), (Mt = kt = 0);
       try {
         !(function () {
@@ -909,11 +909,11 @@
       Mt ||
         (kt && (kt = clearTimeout(kt)),
         t - St > 24
-          ? (t < 1 / 0 && (kt = setTimeout(jt, t - $t.now() - Et)),
+          ? (t < 1 / 0 && (kt = setTimeout(qt, t - $t.now() - Et)),
             At && (At = clearInterval(At)))
           : (At || ((Nt = $t.now()), (At = setInterval(zt, 1e3))),
             (Mt = 1),
-            Ct(jt)));
+            Ct(qt)));
     }
     function Rt(t, e, n) {
       var r = new Tt();
@@ -929,7 +929,7 @@
         r
       );
     }
-    Tt.prototype = qt.prototype = {
+    Tt.prototype = jt.prototype = {
       constructor: Tt,
       restart: function (t, e, n) {
         if ("function" != typeof t)
@@ -1016,7 +1016,7 @@
           for (var r in ((n.state = 6), n.timer.stop(), delete i[e], i)) return;
           delete t.__transition;
         }
-        (i[e] = n), (n.timer = qt(a, 0, n.time));
+        (i[e] = n), (n.timer = jt(a, 0, n.time));
       })(t, n, {
         name: e,
         index: r,
@@ -1510,10 +1510,10 @@
     function Te(t) {
       return (t = (t || 0) % 360) < 0 ? t + 360 : t;
     }
-    function qe(t) {
+    function je(t) {
       return Math.max(0, Math.min(1, t || 0));
     }
-    function je(t, e, n) {
+    function qe(t, e, n) {
       return (
         255 *
         (t < 60
@@ -1624,14 +1624,14 @@
               r = n + (n < 0.5 ? n : 1 - n) * e,
               i = 2 * n - r;
             return new ke(
-              je(t >= 240 ? t - 240 : t + 120, i, r),
-              je(t, i, r),
-              je(t < 120 ? t + 240 : t - 120, i, r),
+              qe(t >= 240 ? t - 240 : t + 120, i, r),
+              qe(t, i, r),
+              qe(t < 120 ? t + 240 : t - 120, i, r),
               this.opacity
             );
           },
           clamp() {
-            return new Le(Te(this.h), qe(this.s), qe(this.l), Se(this.opacity));
+            return new Le(Te(this.h), je(this.s), je(this.l), Se(this.opacity));
           },
           displayable() {
             return (
@@ -1645,8 +1645,8 @@
           formatHsl() {
             const t = Se(this.opacity);
             return `${1 === t ? "hsl(" : "hsla("}${Te(this.h)}, ${
-              100 * qe(this.s)
-            }%, ${100 * qe(this.l)}%${1 === t ? ")" : `, ${t})`}`;
+              100 * je(this.s)
+            }%, ${100 * je(this.l)}%${1 === t ? ")" : `, ${t})`}`;
           },
         })
       );
@@ -2525,7 +2525,7 @@
         "Z",
         "Y",
       ];
-    function qn(t) {
+    function jn(t) {
       var e,
         n,
         r =
@@ -2681,17 +2681,17 @@
         },
       };
     }
-    ($n = qn({ thousands: ",", grouping: [3], currency: ["$", ""] })),
+    ($n = jn({ thousands: ",", grouping: [3], currency: ["$", ""] })),
       (Cn = $n.format),
       (Pn = $n.formatPrefix);
-    const jn = Math.sqrt(50),
+    const qn = Math.sqrt(50),
       zn = Math.sqrt(10),
       On = Math.sqrt(2);
     function Rn(t, e, n) {
       const r = (e - t) / Math.max(0, n),
         i = Math.floor(Math.log10(r)),
         a = r / Math.pow(10, i),
-        o = a >= jn ? 10 : a >= zn ? 5 : a >= On ? 2 : 1;
+        o = a >= qn ? 10 : a >= zn ? 5 : a >= On ? 2 : 1;
       let u, s, l;
       return (
         i < 0
@@ -3392,10 +3392,10 @@
     function Tr(t) {
       return t[0];
     }
-    function qr(t) {
+    function jr(t) {
       return t[1];
     }
-    function jr(t, e) {
+    function qr(t, e) {
       var n = Ar(!0),
         r = null,
         i = wr,
@@ -3417,7 +3417,7 @@
       }
       return (
         (t = "function" == typeof t ? t : void 0 === t ? Tr : Ar(t)),
-        (e = "function" == typeof e ? e : void 0 === e ? qr : Ar(e)),
+        (e = "function" == typeof e ? e : void 0 === e ? jr : Ar(e)),
         (u.x = function (e) {
           return arguments.length
             ? ((t = "function" == typeof e ? e : Ar(+e)), u)
@@ -3446,7 +3446,7 @@
     }
     function zr() {
       return (
-        (t = jr().curve(xr)),
+        (t = qr().curve(xr)),
         (e = t.curve),
         (t.angle = t.x),
         delete t.x,
@@ -3939,12 +3939,12 @@
     function Ti(t, e) {
       for (var n = Ci(t), r = -1, i = e.length; ++r < i; ) n.remove(e[r]);
     }
-    function qi(t) {
+    function ji(t) {
       return function () {
         Li(this, t);
       };
     }
-    function ji(t) {
+    function qi(t) {
       return function () {
         Ti(this, t);
       };
@@ -4298,7 +4298,7 @@
             if (!r.contains(n[i])) return !1;
           return !0;
         }
-        return this.each(("function" == typeof e ? zi : e ? qi : ji)(n, e));
+        return this.each(("function" == typeof e ? zi : e ? ji : qi)(n, e));
       },
       text: function (t) {
         return arguments.length
@@ -4837,7 +4837,7 @@
     }
     var La = "$";
     function Ta() {}
-    function qa(t, e) {
+    function ja(t, e) {
       var n = new Ta();
       if (t instanceof Ta)
         t.each(function (t, e) {
@@ -4852,7 +4852,7 @@
       } else if (t) for (var o in t) n.set(o, t[o]);
       return n;
     }
-    Ta.prototype = qa.prototype = {
+    Ta.prototype = ja.prototype = {
       constructor: Ta,
       has: function (t) {
         return La + t in this;
@@ -4899,11 +4899,11 @@
         for (var e in this) e[0] === La && t(this[e], e.slice(1), this);
       },
     };
-    function ja() {}
-    var za = qa.prototype;
+    function qa() {}
+    var za = ja.prototype;
     function Oa(t, e) {
-      var n = new ja();
-      if (t instanceof ja)
+      var n = new qa();
+      if (t instanceof qa)
         t.each(function (t) {
           n.add(t);
         });
@@ -4915,8 +4915,8 @@
       }
       return n;
     }
-    ja.prototype = Oa.prototype = {
-      constructor: ja,
+    qa.prototype = Oa.prototype = {
+      constructor: qa,
       has: za.has,
       add: function (t) {
         return (this[La + (t += "")] = t), this;
@@ -5484,7 +5484,7 @@
         i = t ? Math.min(r, t.length) : 0,
         a = new Array(i),
         o = new Array(r);
-      for (n = 0; n < i; ++n) a[n] = qo(t[n], e[n]);
+      for (n = 0; n < i; ++n) a[n] = jo(t[n], e[n]);
       for (; n < r; ++n) o[n] = e[n];
       return function (t) {
         for (n = 0; n < i; ++n) o[n] = a[n](t);
@@ -5508,7 +5508,7 @@
       for (n in ((null !== t && "object" == typeof t) || (t = {}),
       (null !== e && "object" == typeof e) || (e = {}),
       e))
-        n in t ? (r[n] = qo(t[n], e[n])) : (i[n] = e[n]);
+        n in t ? (r[n] = jo(t[n], e[n])) : (i[n] = e[n]);
       return function (t) {
         for (n in r) i[n] = r[n](t);
         return i;
@@ -5564,7 +5564,7 @@
         return i;
       };
     }
-    function qo(t, e) {
+    function jo(t, e) {
       var n,
         r,
         i = typeof e;
@@ -5591,7 +5591,7 @@
                   : Fa
                 : To))(t, e);
     }
-    function jo(t, e) {
+    function qo(t, e) {
       return (
         (t = +t),
         (e = +e),
@@ -6009,7 +6009,7 @@
           i,
           a = Oo,
           o = Oo,
-          u = qo,
+          u = jo,
           s = !1;
         function l() {
           return (
@@ -6064,7 +6064,7 @@
             return arguments.length ? ((o = Ia.call(t)), l()) : o.slice();
           }),
           (c.rangeRound = function (t) {
-            return (o = Ia.call(t)), (u = jo), l();
+            return (o = Ia.call(t)), (u = qo), l();
           }),
           (c.clamp = function (t) {
             return arguments.length ? ((s = !!t), l()) : s;
@@ -6582,7 +6582,7 @@
         var P,
           L = void 0,
           T = void 0,
-          q = "start" == g ? 0 : "middle" == g ? 0.5 : 1;
+          j = "start" == g ? 0 : "middle" == g ? 0.5 : 1;
         "vertical" === m
           ? ((P = $.map(function (t, e) {
               return Math.max(t.height, C[e].height);
@@ -6615,7 +6615,7 @@
             (T = function (t, e) {
               return (
                 "translate(" +
-                (C[e].width * q + C[e].x) +
+                (C[e].width * j + C[e].x) +
                 ",\n          " +
                 (C[e].height + C[e].y + p + 8) +
                 ")"
@@ -7234,26 +7234,26 @@
         (L.innerHTML =
           "g.radarWrapper.hidden { opacity: 0.0; } .legendCells .hidden { opacity: 0.2;text-align:center }");
       let T,
-        q,
         j,
+        q,
         z,
         O = yr()
           .domain(a.map((t) => t.label))
           .range(a.map((t, e) => c.color(e)));
       (_ = mr("svg")),
         "left" === c.legendSide
-          ? ((T = 20), (q = 10), (j = "vertical"), (z = c.legendPad + 0))
+          ? ((T = 20), (j = 10), (q = "vertical"), (z = c.legendPad + 0))
           : "right" === c.legendSide
           ? ((T = Math.max(0, c.w - 120)),
-            (q = 20),
-            (j = "vertical"),
+            (j = 20),
+            (q = "vertical"),
             (z = c.legendPad + 0))
           : "center" === c.legendSide
-          ? ((q = Math.max(0, c.h - 40)),
-            (j = "horizontal"),
+          ? ((j = Math.max(0, c.h - 40)),
+            (q = "horizontal"),
             (z = c.legendPad + 50))
           : "none" === c.legendSide &&
-            ((T = -100), (q = -150), (j = "vertical"), (z = c.legendPad + 70)),
+            ((T = -100), (j = -150), (q = "vertical"), (z = c.legendPad + 70)),
         _.append("g")
           .attr("class", "legendOrdinal")
           .style("font-size", "".concat(c.legendFont, "px"))
@@ -7297,24 +7297,26 @@
         )
         .shapePadding(z)
         .scale(O)
-        .orient(j)
+        .orient(q)
         .on("cellclick", function (t, e) {
           const n = this,
             r = mr(n);
           let i = "";
-          "string" == typeof e || "number" == typeof e
-            ? (i = e)
+          t &&
+          "object" == typeof t &&
+          ("function" == typeof t.preventDefault || void 0 !== t.type)
+            ? "string" == typeof e || "number" == typeof e
+              ? (i = e)
+              : e && "object" == typeof e && void 0 !== e.data && (i = e.data)
             : "string" == typeof t || "number" == typeof t
             ? (i = t)
-            : n && void 0 !== n.__data__ && null !== n.__data__
-            ? (i = n.__data__)
-            : e && "object" == typeof e && void 0 !== e.data
-            ? (i = e.data)
-            : t && "object" == typeof t && void 0 !== t.data
-            ? (i = t.data)
-            : n &&
-              "string" == typeof n.textContent &&
-              (i = n.textContent.trim());
+            : t && "object" == typeof t && void 0 !== t.data && (i = t.data),
+            "" === i &&
+              n &&
+              (void 0 !== n.__data__ && null !== n.__data__
+                ? (i = n.__data__)
+                : "string" == typeof n.textContent &&
+                  (i = n.textContent.trim()));
           let a = String(i).replace(/[^A-Z0-9]+/gi, "");
           if (!a) return;
           br("#v".concat(a)).classed("hidden", function () {
@@ -7355,15 +7357,15 @@
       "center" == c.legendSide
         ? ((D = Math.max(0, c.w / 2 - F / 2 + c.margin.left)),
           mr(".legendOrdinal").attr("transform", function (t) {
-            return "translate(".concat(D, ",").concat(q, ")");
+            return "translate(".concat(D, ",").concat(j, ")");
           }))
         : "right" == c.legendSide
         ? ((D = Math.max(0, c.w - 1.1 * F)),
           mr(".legendOrdinal").attr("transform", function (t) {
-            return "translate(".concat(D, ",").concat(q, ")");
+            return "translate(".concat(D, ",").concat(j, ")");
           }))
         : mr(".legendOrdinal").attr("transform", function (t) {
-            return "translate(".concat(T, ",").concat(q, ")");
+            return "translate(".concat(T, ",").concat(j, ")");
           }),
         l();
     }
@@ -7636,8 +7638,10 @@
                   d.push({
                     name: t.name,
                     label: t.label_short
-                      ? t.label_short.trim()
-                      : t.label.trim(),
+                      ? String(t.label_short).trim()
+                      : t.label
+                      ? String(t.label).trim()
+                      : "",
                   });
                 }),
                 (p = []),
@@ -7707,8 +7711,10 @@
                   d.push({
                     name: t.name,
                     label: t.label_short
-                      ? t.label_short.trim()
-                      : t.label.trim(),
+                      ? String(t.label_short).trim()
+                      : t.label
+                      ? String(t.label).trim()
+                      : "",
                   });
                 }),
                 (p = []),

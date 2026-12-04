@@ -702,26 +702,34 @@ function RadarChart(
       const cellEl = this;
       const legendCell = select(cellEl);
       let val = "";
-      if (typeof d === "string" || typeof d === "number") {
-        val = d;
-      } else if (typeof event === "string" || typeof event === "number") {
-        val = event;
-      } else if (
-        cellEl &&
-        cellEl.__data__ !== undefined &&
-        cellEl.__data__ !== null
-      ) {
-        val = cellEl.__data__;
-      } else if (d && typeof d === "object" && d.data !== undefined) {
-        val = d.data;
-      } else if (
+      const isD3v7Event =
         event &&
         typeof event === "object" &&
-        event.data !== undefined
-      ) {
-        val = event.data;
-      } else if (cellEl && typeof cellEl.textContent === "string") {
-        val = cellEl.textContent.trim();
+        (typeof event.preventDefault === "function" ||
+          event.type !== undefined);
+      if (isD3v7Event) {
+        if (typeof d === "string" || typeof d === "number") {
+          val = d;
+        } else if (d && typeof d === "object" && d.data !== undefined) {
+          val = d.data;
+        }
+      } else {
+        if (typeof event === "string" || typeof event === "number") {
+          val = event;
+        } else if (
+          event &&
+          typeof event === "object" &&
+          event.data !== undefined
+        ) {
+          val = event.data;
+        }
+      }
+      if (val === "" && cellEl) {
+        if (cellEl.__data__ !== undefined && cellEl.__data__ !== null) {
+          val = cellEl.__data__;
+        } else if (typeof cellEl.textContent === "string") {
+          val = cellEl.textContent.trim();
+        }
       }
 
       let points = String(val).replace(/[^A-Z0-9]+/gi, "");
@@ -1166,8 +1174,10 @@ const visObject = {
           axes.push({
             name: d["name"],
             label: d["label_short"]
-              ? d["label_short"].trim()
-              : d["label"].trim(),
+              ? String(d["label_short"]).trim()
+              : d["label"]
+              ? String(d["label"]).trim()
+              : "",
           });
         });
 
@@ -1247,8 +1257,10 @@ const visObject = {
           axes.push({
             name: d["name"],
             label: d["label_short"]
-              ? d["label_short"].trim()
-              : d["label"].trim(),
+              ? String(d["label_short"]).trim()
+              : d["label"]
+              ? String(d["label"]).trim()
+              : "",
           });
         });
         moreData = [];
