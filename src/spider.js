@@ -853,13 +853,33 @@ function RadarChart(
   doneRendering();
 } //RadarChart
 function parseBooleanOption(value, defaultValue) {
-  if (value === undefined || value === null || value === "") {
+  if (value === undefined || value === null) {
     return defaultValue;
   }
   if (typeof value === "string") {
-    return value.toLowerCase() === "true";
+    const trimmed = value.trim();
+    if (trimmed === "") {
+      return defaultValue;
+    }
+    return trimmed.toLowerCase() === "true";
   }
   return Boolean(value);
+}
+
+function resolveMeasureLabel(d) {
+  if (!d) {
+    return "";
+  }
+  const candidates = [d["label_short"], d["label"], d["name"]];
+  for (const candidate of candidates) {
+    if (candidate !== undefined && candidate !== null) {
+      const trimmed = String(candidate).trim();
+      if (trimmed !== "") {
+        return trimmed;
+      }
+    }
+  }
+  return "";
 }
 
 function resetVisContainer(element, emptyText) {
@@ -1173,11 +1193,7 @@ const visObject = {
         queryResponse["fields"]["measure_like"].forEach(function (d) {
           axes.push({
             name: d["name"],
-            label: d["label_short"]
-              ? String(d["label_short"]).trim()
-              : d["label"]
-              ? String(d["label"]).trim()
-              : "",
+            label: resolveMeasureLabel(d),
           });
         });
 
@@ -1256,11 +1272,7 @@ const visObject = {
         queryResponse["fields"]["measure_like"].forEach(function (d) {
           axes.push({
             name: d["name"],
-            label: d["label_short"]
-              ? String(d["label_short"]).trim()
-              : d["label"]
-              ? String(d["label"]).trim()
-              : "",
+            label: resolveMeasureLabel(d),
           });
         });
         moreData = [];

@@ -7370,13 +7370,24 @@
         l();
     }
     function Cu(t, e) {
-      return null == t || "" === t
-        ? e
-        : "string" == typeof t
-        ? "true" === t.toLowerCase()
-        : Boolean(t);
+      if (null == t) return e;
+      if ("string" == typeof t) {
+        const n = t.trim();
+        return "" === n ? e : "true" === n.toLowerCase();
+      }
+      return Boolean(t);
     }
-    function Pu(t, e) {
+    function Pu(t) {
+      if (!t) return "";
+      const e = [t.label_short, t.label, t.name];
+      for (const t of e)
+        if (null != t) {
+          const e = String(t).trim();
+          if ("" !== e) return e;
+        }
+      return "";
+    }
+    function Lu(t, e) {
       const n =
         '"Open Sans", "Noto Sans JP", "Noto Sans", "Noto Sans CJK KR", Helvetica, Arial, sans-serif';
       if ("vis" === t.id)
@@ -7397,7 +7408,7 @@
             ";'></div>"
           );
     }
-    const Lu = {
+    const Tu = {
         label_factor: {
           type: "number",
           label: "Axis Label Padding",
@@ -7550,18 +7561,18 @@
           section: "Plot",
         },
       },
-      Tu = {
+      ju = {
         create: function (t, e) {
-          Pu(t);
+          Lu(t);
         },
         updateAsync: function (t, e, n, r, i, a) {
           if ((this.clearErrors(), !t || t.length < 1))
             return (
               this.addError({ title: "No results.", message: "" }),
-              Pu(e, "No Results"),
+              Lu(e, "No Results"),
               void a()
             );
-          Pu(e);
+          Lu(e);
           const o = function (t, e) {
               let n = parseInt(t, 16) + e,
                 r = n > 255 ? 255 : n;
@@ -7599,10 +7610,10 @@
             d = [],
             p = [],
             g = [];
-          const y = Cu(n.negatives, Lu.negatives.default),
-            v = Cu(n.rounded_strokes, Lu.rounded_strokes.default),
-            m = Cu(n.independent, Lu.independent.default),
-            b = Cu(n.labelScale, Lu.labelScale.default);
+          const y = Cu(n.negatives, Tu.negatives.default),
+            v = Cu(n.rounded_strokes, Tu.rounded_strokes.default),
+            m = Cu(n.independent, Tu.independent.default),
+            b = Cu(n.labelScale, Tu.labelScale.default);
           try {
             if (r.pivots) {
               if (!(r.fields.measure_like.length % 2) && y)
@@ -7635,14 +7646,7 @@
                 g.push(t.key);
               }),
                 r.fields.measure_like.forEach(function (t) {
-                  d.push({
-                    name: t.name,
-                    label: t.label_short
-                      ? String(t.label_short).trim()
-                      : t.label
-                      ? String(t.label).trim()
-                      : "",
-                  });
+                  d.push({ name: t.name, label: Pu(t) });
                 }),
                 (p = []),
                 g.forEach(function (e, n) {
@@ -7708,14 +7712,7 @@
               let n = e[0].name;
               (d = []),
                 r.fields.measure_like.forEach(function (t) {
-                  d.push({
-                    name: t.name,
-                    label: t.label_short
-                      ? String(t.label_short).trim()
-                      : t.label
-                      ? String(t.label).trim()
-                      : "",
-                  });
+                  d.push({ name: t.name, label: Pu(t) });
                 }),
                 (p = []),
                 t.forEach(function (t, e) {
@@ -7744,7 +7741,7 @@
                 }),
                 (g = p.map((t) => t.label));
             }
-            let e = Object.assign({}, Lu);
+            let e = Object.assign({}, Tu);
             p.forEach(function (t, n) {
               e["".concat(t.label, "_color")] = {
                 type: "string",
@@ -7804,6 +7801,6 @@
           }
         },
       };
-    return looker.plugins.visualizations.add(Tu), {};
+    return looker.plugins.visualizations.add(ju), {};
   })()
 );

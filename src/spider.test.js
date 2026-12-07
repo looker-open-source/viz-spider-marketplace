@@ -389,6 +389,34 @@ describe("Spider chart", () => {
         title: "Can't display negatives with symmetric axes.",
       })
     );
+
+    // Whitespace-padded string " true " / " false " and blank "   " coerce cleanly
+    addError.mockClear();
+    visObject.updateAsync.call(
+      { addError, clearErrors, trigger },
+      mockData,
+      container,
+      { levels: 3, negatives: " false ", rounded_strokes: "   " },
+      mockQueryResponse,
+      {},
+      doneRendering
+    );
+    expect(addError).not.toHaveBeenCalled();
+
+    visObject.updateAsync.call(
+      { addError, clearErrors, trigger },
+      mockData,
+      container,
+      { levels: 3, negatives: " true " },
+      mockQueryResponse,
+      {},
+      doneRendering
+    );
+    expect(addError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Can't display negatives with symmetric axes.",
+      })
+    );
   });
 
   it("toggles series visibility on legend cellclick when D3 v7 passes MouseEvent as first arg", () => {
@@ -595,5 +623,58 @@ describe("Spider chart", () => {
 
     expect(addError).not.toHaveBeenCalled();
     expect(doneRendering).toHaveBeenCalled();
+  });
+
+  it("falls back through trimmed label_short, label, and name to avoid axis collisions under independent scaling", () => {
+    const d3 = require("d3");
+    d3.scaleLinear.mockClear();
+
+    const doneRendering = jest.fn();
+    const addError = jest.fn();
+    const trigger = jest.fn();
+
+    const mockData = [
+      {
+        m1: { value: 10 },
+        m2: { value: 50 },
+        m3: { value: 200 },
+        dim: { value: "SeriesA" },
+      },
+    ];
+    const mockQueryResponse = {
+      fields: {
+        dimensions: [{ name: "dim" }],
+        dimension_like: [{ name: "dim" }],
+        measure_like: [
+          { name: "m1", label_short: "   ", label: "  Label One  " },
+          { name: "m2", label_short: "", label: "   " },
+          { name: "m3" },
+        ],
+      },
+    };
+    const container = document.createElement("div");
+    container.id = "vis";
+
+    visObject.updateAsync.call(
+      { addError, clearErrors: jest.fn(), trigger },
+      mockData,
+      container,
+      { levels: 3, independent: true },
+      mockQueryResponse,
+      {},
+      doneRendering
+    );
+
+    expect(addError).not.toHaveBeenCalled();
+    expect(doneRendering).toHaveBeenCalled();
+
+    const scaleDomains = d3.scaleLinear.mock.results.map(
+      (res) => res.value.domain.mock.calls[0][0]
+    );
+    expect(scaleDomains).toEqual([
+      [0, 10],
+      [0, 50],
+      [0, 200],
+    ]);
   });
 });
