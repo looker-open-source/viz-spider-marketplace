@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.5](https://github.com/looker-open-source/viz-spider-marketplace/compare/v1.0.4...v1.0.5) (2026-12-11)
+
+
+### Bug Fixes
+
+* resolve boolean plot options, legend click toggle, container nesting, and pivoted multi-series rendering ([#113](https://github.com/looker-open-source/viz-spider-marketplace/issues/113)) ([da7048e](https://github.com/looker-open-source/viz-spider-marketplace/commit/da7048e8eaf1baf2d0097780e1af42bf324c966f))
+
 ## [1.0.4](https://github.com/looker-open-source/viz-spider-marketplace/compare/v1.0.3...v1.0.4) (2026-10-12)
 
 
